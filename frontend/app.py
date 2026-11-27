@@ -75,22 +75,34 @@ st.sidebar.markdown(
 st.sidebar.caption("AI-Powered Financial Fraud Detection")
 st.sidebar.divider()
 
-page = st.sidebar.radio(
-    "Menu",
-    [
-        "Dashboard",
-        "Transaction Analyzer",
-        "User Behavior",
-        "Risk Monitor",
-        "Fraud Alerts",
-        "Analytics",
-        "Settings",
-        "Admin"
-    ]
-)
-
+if 'is_admin' not in st.session_state:
+    st.session_state['is_admin'] = False
+menu_items = ['Dashboard', 'Transaction Analyzer', 'User Behavior', 'Risk Monitor', 'Fraud Alerts', 'Analytics']
+if st.session_state['is_admin']:
+    menu_items.extend(['Settings', 'Admin'])
+page = st.sidebar.radio('Menu', menu_items, key='nav_menu')
 st.sidebar.divider()
-st.sidebar.success("● System Online")
+st.sidebar.success('● System Online')
+with st.sidebar.expander('Admin Login'):
+    if st.session_state['is_admin']:
+        st.caption('Admin access unlocked.')
+        if st.button('Logout', key='admin_logout_btn'):
+            st.session_state['is_admin'] = False
+            st.session_state['nav_menu'] = 'Dashboard'
+            st.rerun()
+    else:
+        with st.form('admin_login_form', clear_on_submit=True):
+            pwd = st.text_input('Password', type='password')
+            if st.form_submit_button('Unlock'):
+                try:
+                    admin_pwd = st.secrets['ADMIN_PASSWORD']
+                except Exception:
+                    admin_pwd = os.environ.get('ADMIN_PASSWORD', 'admin123')
+                if pwd == admin_pwd:
+                    st.session_state['is_admin'] = True
+                    st.rerun()
+                else:
+                    st.error('Incorrect password')
 
 
 # ============================================================
